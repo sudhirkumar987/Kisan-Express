@@ -80,6 +80,7 @@ const Signup = () => {
 
   const watchedData = watch();
 
+  
   // whenever role changes, sync it into the form and reset steps
   useEffect(() => {
     setValue('role', role as any);

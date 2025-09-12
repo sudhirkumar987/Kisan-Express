@@ -1,0 +1,23 @@
+### Register User
+POST http://localhost:5000/api/users/register
+Content-Type: application/json
+
+{
+  "role": "farmer",
+  "firstName": "Srishti",
+  "lastName": "Sinha",
+  "email": "srishti@example.com",
+  "phoneNumber": "9876543210",
+  "password": "mypassword123",
+  "location": {
+    "state": "Odisha",
+    "district": "Cuttack",
+    "village": "SomeVillage",
+    "pincode": "754001"
+  },
+  "farmSize": 5,
+  "crops": ["Rice", "Wheat"],
+  "farmingExperience": 3,
+  "language": "Hindi",
+  "acceptTerms": true
+}

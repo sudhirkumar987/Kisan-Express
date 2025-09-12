@@ -140,45 +140,46 @@ export const useAuthStore = create<AuthState>()(
           }
         },
 
-        // Signup function
-        signup: async (userData: any, role: 'farmer' | 'admin' = 'farmer') => {
-          set({ isLoading: true });
+    // Signup function
+signup: async (userData: any, role: 'farmer' | 'admin' = 'farmer') => {
+  set({ isLoading: true });
 
-          try {
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 1600));
+  try {
+    const res = await fetch("http://localhost:5000/api/users/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ ...userData, role }),
+    });
 
-            const newUser: User = {
-              id: Date.now().toString(),
-              email: userData.email,
-              firstName: userData.firstName,
-              lastName: userData.lastName,
-              role: role,
-              adminId: userData.adminId || (role === 'admin' ? 'ADMIN-' + Math.floor(Math.random() * 9000 + 1000).toString() : undefined),
-              phoneNumber: userData.phoneNumber || '',
-              location: userData.location || { state: '', district: '', village: '', pincode: '' },
-              farmSize: userData.farmSize || 0,
-              crops: userData.crops || [],
-              farmingExperience: userData.farmingExperience || 0,
-              language: userData.language || 'hi',
-              isVerified: role === 'admin' ? true : false,
-              createdAt: new Date().toISOString()
-            };
+    const result = await res.json();
 
-            set({
-              user: newUser,
-              isAuthenticated: true,
-              isLoading: false
-            });
+    if (!res.ok) {
+      throw new Error(result.error || "Signup failed");
+    }
 
-            toast.success('Account created successfully! Welcome to Kisan Express.');
-            return true;
-          } catch (error) {
-            set({ isLoading: false });
-            toast.error('Signup failed. Please try again.');
-            return false;
-          }
-        },
+    const newUser: User = {
+      ...result.user, // returned from backend
+      id: result.user._id, // MongoDB _id
+    };
+
+    set({
+      user: newUser,
+      isAuthenticated: true,
+      isLoading: false,
+    });
+
+    toast.success("Account created successfully! Welcome to Kisan Express.");
+    return true;
+  } catch (error: any) {
+    set({ isLoading: false });
+    toast.error(error.message || "Signup failed. Please try again.");
+    return false;
+  }
+},
+
+       
 
         // Logout function
         logout: () => {
